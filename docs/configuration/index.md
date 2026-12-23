@@ -51,7 +51,7 @@ example, to always use a local model:
 
 ```yaml
 provider: lms             # LM Studio via the ruby_llm-providers-lms gem
-model: qwen/qwen3.8-27b
+model: qwen4-35b-a3b-mlx
 local_guards: true
 max_consecutive_failures: 4
 ```
@@ -72,7 +72,7 @@ is flat):
 
 ```bash
 export ROBOT_LAB_TO_PROVIDER=lms
-export ROBOT_LAB_TO_MODEL="qwen/qwen3.8-27b"
+export ROBOT_LAB_TO_MODEL="qwen4-35b-a3b-mlx"
 export ROBOT_LAB_TO_LOCAL_GUARDS=true
 export ROBOT_LAB_TO_MAX_CONSECUTIVE_FAILURES=4
 ```

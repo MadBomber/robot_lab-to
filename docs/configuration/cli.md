@@ -113,7 +113,7 @@ A fully local run on LM Studio (see [Local Models](../local-models/index.md)):
 ```bash
 robot-to "Add a greet(name) method in greeter.rb" \
   --provider lms \
-  --model qwen/qwen3.8-27b \
+  --model qwen4-35b-a3b-mlx \
   --local-guards \
   --max-iterations 5
 ```

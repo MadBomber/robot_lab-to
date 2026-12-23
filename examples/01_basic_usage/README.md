@@ -65,7 +65,7 @@ All optional, set via environment variables:
 |----------|---------|-------------|
 | `RLTO_LOCAL` | `true` | Use a local LM Studio model. Set `false` for a cloud provider. |
 | `RLTO_PROVIDER` | `lms` (local) | Provider. `lms` is the ruby_llm-providers-lms gem's native LM Studio provider, pointed at `LMS_BASE_URL` by `common.rb`. |
-| `RLTO_MODEL` | `qwen/qwen3.8-27b` (local) | Model id. Any tool-capable model works. |
+| `RLTO_MODEL` | `qwen4-35b-a3b-mlx` (local) | Model id. Any tool-capable model works. |
 | `RLTO_CONTEXT_LENGTH` | `32768` | Context window (tokens) the local model is loaded with. A model already loaded with a smaller window is reloaded. |
 | `LMS_BASE_URL` | `http://localhost:1234/v1` | LM Studio's OpenAI-compatible endpoint. |
 
@@ -77,7 +77,7 @@ live, so the run never sits silent while the model works:
 ```
 Cleaning leftover: .../examples/01_basic_usage/project
 Project dir:     examples/01_basic_usage/project
-Provider/model:  lms/qwen/qwen3.8-27b (local LM Studio)
+Provider/model:  lms/qwen4-35b-a3b-mlx (local LM Studio)
 Objective:       implement lib/roman_numeral.rb to pass the test suite
 
       🤔 thinking…
@@ -158,7 +158,7 @@ The whole example is one call:
 RobotLab::To.run(
   objective,
   provider:       :lms,       # RLTO_PROVIDER's default: the native LM Studio provider
-  model:          "qwen/qwen3.8-27b",
+  model:          "qwen4-35b-a3b-mlx",
   local_guards:   true,       # built-in file tools + guardrails
   stream:         false,      # local LM Studio tool calls run non-streaming
   max_iterations: 6,

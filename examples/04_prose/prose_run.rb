@@ -18,8 +18,8 @@
 #
 # Two models, two roles (the same local model by default, but independently
 # configurable — pass --judge-model / RLTO_JUDGE_MODEL for a stronger judge):
-#   DOER     (default qwen/qwen3.8-27b) — writes the outline and the sections
-#   VERIFIER (default qwen/qwen3.8-27b) — the judge; grades each artifact absolutely
+#   DOER     (default qwen4-35b-a3b-mlx) — writes the outline and the sections
+#   VERIFIER (default qwen4-35b-a3b-mlx) — the judge; grades each artifact absolutely
 #
 # The judge writes its feedback to REVIEW.md (git-ignored in the sandbox); the
 # doer is told to read REVIEW.md each iteration. write_guard is disabled for the
@@ -60,8 +60,8 @@ RobotLab.reload_config! if RobotLab.respond_to?(:reload_config!)
 
 LOCAL       = ENV.fetch("RLTO_LOCAL", "true") == "true"
 PROVIDER    = ENV.fetch("RLTO_PROVIDER", LOCAL ? "lms" : "anthropic").to_sym
-DOER_MODEL  = ENV.fetch("RLTO_MODEL", LOCAL ? "qwen/qwen3.8-27b" : "claude-sonnet-4-6")
-JUDGE_MODEL = ENV.fetch("RLTO_JUDGE_MODEL", LOCAL ? "qwen/qwen3.8-27b" : "claude-sonnet-4-6")
+DOER_MODEL  = ENV.fetch("RLTO_MODEL", LOCAL ? "qwen4-35b-a3b-mlx" : "claude-sonnet-4-6")
+JUDGE_MODEL = ENV.fetch("RLTO_JUDGE_MODEL", LOCAL ? "qwen4-35b-a3b-mlx" : "claude-sonnet-4-6")
 TOPIC       = ENV.fetch("RLTO_TOPIC", "writing good Git commit messages")
 
 # "lms" is the ruby_llm-providers-lms gem's native LM Studio provider. setup

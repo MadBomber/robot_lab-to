@@ -18,14 +18,14 @@
 #       suite* into the project (test/). It does not implement anything. Its
 #       reply is a one-paragraph implementation objective.
 #
-#   Phase 3  IMPLEMENT (robot_lab-to, local LM Studio qwen/qwen3.8-27b)
+#   Phase 3  IMPLEMENT (robot_lab-to, local LM Studio qwen4-35b-a3b-mlx)
 #       robot_lab-to runs an autonomous loop that writes lib/ code until the
 #       Planner's acceptance suite passes AND a quality gate is clean. The
 #       verify command (quality_gate.rb) runs tests + rubocop + flog + flay, so
 #       the robot must earn each commit on correctness AND quality.
 #
 # Models (per your request): reasoning on OpenAI gpt-5.5, building on local
-# LM Studio qwen/qwen3.8-27b. Because the phases use different providers and different
+# LM Studio qwen4-35b-a3b-mlx. Because the phases use different providers and different
 # endpoints (api.openai.com vs LM Studio's /v1), and openai_api_base is global,
 # we toggle it between the (sequential) phases.
 #
@@ -60,7 +60,7 @@ REASON_MODEL    = ENV.fetch("RLTO_REASON_MODEL", "gpt-5.5")     # real OpenAI
 # so the build phase picks up the same local model as the other examples unless
 # RLTO_BUILD_PROVIDER / RLTO_BUILD_MODEL override it specifically.
 BUILD_PROVIDER  = ENV.fetch("RLTO_BUILD_PROVIDER", ENV.fetch("RLTO_PROVIDER", "lms")).to_sym
-BUILD_MODEL     = ENV.fetch("RLTO_BUILD_MODEL", ENV.fetch("RLTO_MODEL", "qwen/qwen3.8-27b")) # local LM Studio
+BUILD_MODEL     = ENV.fetch("RLTO_BUILD_MODEL", ENV.fetch("RLTO_MODEL", "qwen4-35b-a3b-mlx")) # local LM Studio
 
 SANDBOX_DIR = File.expand_path("project", __dir__)
 RUN_DIR     = File.expand_path(".robot_lab_to", __dir__)

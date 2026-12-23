@@ -40,7 +40,7 @@ LMS_BASE_URL = ENV.fetch("LMS_BASE_URL", "http://localhost:1234/v1")
 
 @lms_server_started_by_us = false
 
-def setup(provider: ENV.fetch("RLTO_PROVIDER", "lms"), model: ENV.fetch("RLTO_MODEL", "qwen/qwen3.8-27b"))
+def setup(provider: ENV.fetch("RLTO_PROVIDER", "lms"), model: ENV.fetch("RLTO_MODEL", "qwen4-35b-a3b-mlx"))
   provider = provider.to_sym
   return provider unless provider == :lms
 

@@ -11,7 +11,7 @@ autonomously implements the plan behind a real **quality gate**.
 │  (AskUser tool)   │   │  acceptance      │ spec │  passes AND the quality gate  │
 │                   │   │  test suite      │      │  is clean                     │
 └───────────────────┘   └──────────────────┘      └───────────────────────────────┘
-        gpt-5.5 (cloud)  ·  robot_lab Network          qwen/qwen3.8-27b (local LM Studio)
+        gpt-5.5 (cloud)  ·  robot_lab Network          qwen4-35b-a3b-mlx (local LM Studio)
 ```
 
 This is the natural progression from
@@ -25,7 +25,7 @@ the implementer) writes the spec, so the implementer still can't game it.
 |-------|-------------------|-------|
 | 1 — Ideate | `AskUser` tool, network task, system-prompt robot | OpenAI `gpt-5.5` |
 | 2 — Plan | sequential network `task … depends_on`, data hand-off, file tools | OpenAI `gpt-5.5` |
-| 3 — Implement | `RobotLab::To.run` autonomous loop, verify gate, `stop_when`, guardrails | local LM Studio `qwen/qwen3.8-27b` |
+| 3 — Implement | `RobotLab::To.run` autonomous loop, verify gate, `stop_when`, guardrails | local LM Studio `qwen4-35b-a3b-mlx` |
 
 The reasoning phases run on a capable cloud model; the implementation loop runs
 fully local. The reasoning phases use RubyLLM's `:openai` provider (`api.openai.com`)
@@ -78,7 +78,7 @@ acceptance suite and the local model implement it.
 | `RLTO_REASON_MODEL` | `gpt-5.5` | model for ideate + plan |
 | `RLTO_REASON_PROVIDER` | `openai` | provider for ideate + plan |
 | `RLTO_BUILD_PROVIDER` | `lms` (falls back to `RLTO_PROVIDER`) | provider for implementation; `lms` is the native LM Studio provider, pointed at `LMS_BASE_URL` |
-| `RLTO_BUILD_MODEL` | `qwen/qwen3.8-27b` (falls back to `RLTO_MODEL`) | model for implementation |
+| `RLTO_BUILD_MODEL` | `qwen4-35b-a3b-mlx` (falls back to `RLTO_MODEL`) | model for implementation |
 | `LMS_BASE_URL` | `http://localhost:1234/v1` | LM Studio OpenAI-compatible endpoint |
 | `FLOG_MAX` | `25` | per-method complexity ceiling |
 | `FLAY_MAX` | `40` | duplication-mass ceiling |

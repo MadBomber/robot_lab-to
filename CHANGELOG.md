@@ -8,6 +8,10 @@ and [Conventional Commits](https://www.conventionalcommits.org/) (see `COMMITS.m
 
 ## [Unreleased]
 
+### Changed
+
+- Examples and docs use `qwen4-35b-a3b-mlx` as the local model instead of `qwen/qwen3.8-27b`, and no longer say that a local model honors `tool_choice` and structured output through LM Studio.
+
 ### Fixed
 
 - **The iteration prompt names the working directory.** The only absolute path in the prompt was the notes file, so models inferred the project root from it and began each run reading paths that do not exist. A `## Working Directory` section now states the project root.

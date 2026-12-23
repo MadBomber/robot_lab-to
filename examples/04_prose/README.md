@@ -8,8 +8,8 @@ puts two roles on the same local model by default, each independently swappable:
 
 | Role | Model (default) | Job |
 |------|-----------------|-----|
-| **Doer** | `qwen/qwen3.8-27b` | writes `outline.md`, then one `sections/NN_*.md` file per iteration |
-| **Verifier** (judge) | `qwen/qwen3.8-27b` | grades each artifact **READY** or **NEEDS_WORK** (with feedback) |
+| **Doer** | `qwen4-35b-a3b-mlx` | writes `outline.md`, then one `sections/NN_*.md` file per iteration |
+| **Verifier** (judge) | `qwen4-35b-a3b-mlx` | grades each artifact **READY** or **NEEDS_WORK** (with feedback) |
 
 The work runs as two `RobotLab::To.run` calls:
 
@@ -41,7 +41,7 @@ The **doer** is given the file-editing tools; the **judge** is given **no tools*
 at all — it just reads the artifact and its criteria and replies `READY` or
 `NEEDS_WORK: <feedback>`. As a pure
 text responder it doesn't need to be a stronger or different model to be reliable,
-which is why both roles default to the same local `qwen/qwen3.8-27b`. This is still the
+which is why both roles default to the same local `qwen4-35b-a3b-mlx`. This is still the
 separation-of-duties payoff: the model that *decides* is called independently of
 the model that *acts*, so swap in a stronger `RLTO_JUDGE_MODEL` if you want a
 tougher judge without touching the doer.

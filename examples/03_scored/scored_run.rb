@@ -38,7 +38,7 @@
 # Configuration (all optional, via environment; examples/.envrc sets these for you):
 #   RLTO_LOCAL     true|false   use a local LM Studio model (default true)
 #   RLTO_PROVIDER  name         LLM provider label (default: lms for local)
-#   RLTO_MODEL     id           model id (default: qwen/qwen3.8-27b for local)
+#   RLTO_MODEL     id           model id (default: qwen4-35b-a3b-mlx for local)
 #   LMS_BASE_URL   url          LM Studio OpenAI-compatible endpoint (default localhost:1234/v1)
 # ===========================================================================
 
@@ -61,7 +61,7 @@ require_relative "../common"
 
 LOCAL    = ENV.fetch("RLTO_LOCAL", "true") == "true"
 PROVIDER = ENV.fetch("RLTO_PROVIDER", LOCAL ? "lms" : "anthropic").to_sym
-MODEL    = ENV.fetch("RLTO_MODEL", LOCAL ? "qwen/qwen3.8-27b" : "claude-sonnet-4-6")
+MODEL    = ENV.fetch("RLTO_MODEL", LOCAL ? "qwen4-35b-a3b-mlx" : "claude-sonnet-4-6")
 
 # "lms" is the ruby_llm-providers-lms gem's native LM Studio provider. setup
 # (common.rb) points the :lms provider at LM Studio, starting the server and loading MODEL as needed.

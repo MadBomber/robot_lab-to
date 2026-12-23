@@ -257,11 +257,11 @@ gem — no API keys, no per-token cost.
 
 ```bash
 lms server start
-lms get qwen/qwen3.8-27b
+lms get lmstudio-community/Qwen4-35B-A3B-MLX-4bit
 
 robot-to "Add a greet(name) method in greeter.rb" \
   --provider lms \
-  --model qwen/qwen3.8-27b \
+  --model qwen4-35b-a3b-mlx \
   --local-guards \
   --max-iterations 5
 ```
@@ -316,7 +316,7 @@ bundled default and the user config file, but is overridden by a CLI flag.
 
 ```bash
 export ROBOT_LAB_TO_PROVIDER=lms
-export ROBOT_LAB_TO_MODEL="qwen/qwen3.8-27b"
+export ROBOT_LAB_TO_MODEL="qwen4-35b-a3b-mlx"
 export ROBOT_LAB_TO_LOCAL_GUARDS=true
 export ROBOT_LAB_TO_STREAM=false
 ```

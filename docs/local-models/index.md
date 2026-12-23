@@ -20,12 +20,12 @@ Both are enabled together with `--local-guards`.
 ```bash
 # 1. Serve a tool-capable model
 lms server start
-lms get qwen/qwen3.8-27b
+lms get lmstudio-community/Qwen4-35B-A3B-MLX-4bit
 
 # 2. Run robot-to against it
 robot-to "Add a greet(name) method in greeter.rb" \
   --provider lms \
-  --model qwen/qwen3.8-27b \
+  --model qwen4-35b-a3b-mlx \
   --local-guards \
   --max-iterations 5
 ```
@@ -72,8 +72,13 @@ The model **must support tool calling**. In testing on an M2 Max:
 
 | Model | Size | Tool calls? | Notes |
 |-------|------|-------------|-------|
-| `qwen/qwen3.8-27b` | 27B | ✅ reliable | Honors `tool_choice` and structured output; the right pick for the autonomous loop. **Recommended.** |
+| `qwen4-35b-a3b-mlx` | 35B (about 3B active) | ✅ reliable | Finished the `01_basic_usage` job in one iteration, in under two minutes. About 32 GB loaded, Apple Silicon only. **Recommended.** |
+| `qwen/qwen3.8-27b` | 27B | ⚠️ slow | Calls tools well, but thinks for a long time: it did not finish the same job in 15 minutes. About 16 GB loaded, so an option when memory is short. |
 | `openai/gpt-oss-20b` | 20B | ⚠️ partial | Accepts tool definitions but ignores `tool_choice: required`, and its structured output parses without meaning anything. Fine for simple chat, not for the loop. |
+
+Do not count on `tool_choice: required` or structured output with any of these. In LM
+Studio, neither Qwen model always obeyed `required`, and both returned structured output
+in the reasoning field with an empty answer. The loop uses neither feature.
 
 Prefer a larger, instruction-following model for the autonomous loop — it has to
 both use tools *and* remember to submit its result every iteration.

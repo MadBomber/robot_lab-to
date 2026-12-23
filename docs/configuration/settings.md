@@ -25,7 +25,7 @@ demand) — see
 - **CLI:** `--model MODEL`
 
 The model identifier for the chosen provider (e.g. `claude-sonnet-4-6`,
-`gpt-5.5`, `qwen/qwen3.8-27b`).
+`gpt-5.5`, `qwen4-35b-a3b-mlx`).
 
 ### `stream`
 

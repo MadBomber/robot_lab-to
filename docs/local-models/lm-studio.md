@@ -16,13 +16,12 @@ lms server start     # serves on http://localhost:1234
 
 ## 2. Download a tool-capable model
 
-The model **must** support tool calling *and honor it*. `qwen/qwen3.8-27b` is
-the recommended choice — it obeys `tool_choice` and returns meaningful
-structured output, where `gpt-oss` models accept the request shape but ignore
-it (see [model selection](index.md#choosing-a-model)):
+The model **must** support tool calling *and honor it*. `qwen4-35b-a3b-mlx` is
+the recommended choice: it calls the tools and submits its result, where `gpt-oss`
+models accept the request shape but can ignore it (see [model selection](index.md#choosing-a-model)):
 
 ```bash
-lms get qwen/qwen3.8-27b
+lms get lmstudio-community/Qwen4-35B-A3B-MLX-4bit
 ```
 
 ## 3. Point RubyLLM at LM Studio
@@ -45,7 +44,7 @@ end
 RobotLab::To.run(
   "Add a greet(name) method in greeter.rb",
   provider: :lms,
-  model: "qwen/qwen3.8-27b",
+  model: "qwen4-35b-a3b-mlx",
   local_guards: true,
   max_iterations: 5
 )
@@ -61,7 +60,7 @@ itself when it sees `--provider lms`):
 ```bash
 robot-to "Add a greet(name) method in greeter.rb" \
   --provider lms \
-  --model qwen/qwen3.8-27b \
+  --model qwen4-35b-a3b-mlx \
   --local-guards \
   --max-iterations 5
 ```
@@ -84,8 +83,8 @@ for the full protocol matrix.
 | Symptom | Cause | Fix |
 |---------|-------|-----|
 | Connection error naming `lms server start` | Server not running | `lms server start`. |
-| Tool calls accepted but ignored, or `{"name":"analysis","age":0}`-style junk from schemas | Model doesn't honor `tool_choice` / grammar output (e.g. `gpt-oss`) | Use `qwen/qwen3.8-27b`. |
-| Every iteration "did not submit" | Model too small to follow the final-report step | Use a larger model (e.g. `qwen/qwen3.8-27b`). |
+| Tool calls accepted but ignored, or `{"name":"analysis","age":0}`-style junk from schemas | Model or LM Studio doesn't honor `tool_choice` / grammar output (see [model selection](index.md#choosing-a-model)) | Use `qwen4-35b-a3b-mlx`. |
+| Every iteration "did not submit" | Model too small to follow the final-report step | Use a larger model (e.g. `qwen4-35b-a3b-mlx`). |
 | No tool calls at all, model only explains | Model lacks tool support | Pick a tool-capable model. |
 
 ---
