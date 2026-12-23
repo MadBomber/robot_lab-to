@@ -433,24 +433,32 @@ module RobotLab
       def test_permanent_error_aborts_cleanly
         raising_build = lambda do |**_kw|
           r = Object.new
-          r.define_singleton_method(:run) { |_| raise PermanentError, "credit exhausted" }
+          r.define_singleton_method(:run) { |_, **| raise PermanentError, "credit exhausted" }
           r
         end
         RobotLab.stub(:build, raising_build) do
           Dir.chdir(@tmpdir) { Orchestrator.new("test", Config.new).run }
         end
+
+        log = latest_run_log
+        assert_includes log, "permanent error: credit exhausted"
+        refute_includes log, "backoff:start"
       end
 
       def test_runtime_error_with_no_retries_aborts_cleanly
         raising_build = lambda do |**_kw|
           r = Object.new
-          r.define_singleton_method(:run) { |_| raise "network blip" }
+          r.define_singleton_method(:run) { |_, **| raise "network blip" }
           r
         end
         config = Config.new(max_retries: 0)
         RobotLab.stub(:build, raising_build) do
           Dir.chdir(@tmpdir) { Orchestrator.new("test", config).run }
         end
+
+        log = latest_run_log
+        assert_includes log, "fatal: network blip"
+        refute_includes log, "backoff:start"
       end
 
       # Subclass makes backoff instant so retry tests don't sleep 60s.
@@ -468,7 +476,7 @@ module RobotLab
         raising_build = lambda do |**_kw|
           call_count += 1
           r = Object.new
-          r.define_singleton_method(:run) { |_| raise "flaky" }
+          r.define_singleton_method(:run) { |_, **| raise "flaky" }
           r
         end
         config = Config.new(max_retries: 2)
@@ -477,6 +485,7 @@ module RobotLab
         end
         # 1 initial attempt + 2 retries = 3 build calls within execute_iteration
         assert_equal 3, call_count
+        assert_includes latest_run_log, "fatal: flaky"
       end
 
       # ruby_llm 2.0 chunk shape: token counts nested under #tokens.
@@ -589,6 +598,10 @@ module RobotLab
       def latest_run_id
         Dir.glob(File.join(@tmpdir, ".robot_lab_to", "runs", "*"))
            .select { |p| File.directory?(p) }.sort.map { |p| File.basename(p) }.last
+      end
+
+      def latest_run_log
+        File.read(File.join(@tmpdir, ".robot_lab_to", "runs", latest_run_id, "run.log"))
       end
 
       def decisions_for(run_id)
