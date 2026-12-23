@@ -10,6 +10,7 @@ and [Conventional Commits](https://www.conventionalcommits.org/) (see `COMMITS.m
 
 ### Changed
 
+- Requires `robot_lab` 0.6.3 or newer (adds the `RobotLab::Delegate` tool and binds each tool in a robot's `local_tools` to that robot on every run).
 - Examples and docs use `qwen4-35b-a3b-mlx` as the local model instead of `qwen/qwen3.8-27b`, and no longer say that a local model honors `tool_choice` and structured output through LM Studio.
 
 ### Fixed
