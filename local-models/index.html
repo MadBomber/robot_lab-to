@@ -25,7 +25,7 @@
       
       
       <link rel="icon" href="../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -55,7 +55,7 @@
       
     
     
-    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -1567,12 +1567,12 @@ adds two things:</p>
 <h2 id="the-short-version">The short version<a class="headerlink" href="#the-short-version" title="Permanent link">&para;</a></h2>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># 1. Serve a tool-capable model</span>
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>lms<span class="w"> </span>server<span class="w"> </span>start
-</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>lms<span class="w"> </span>get<span class="w"> </span>qwen/qwen3.8-27b
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>lms<span class="w"> </span>get<span class="w"> </span>lmstudio-community/Qwen4-35B-A3B-MLX-4bit
 </span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
 </span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># 2. Run robot-to against it</span>
 </span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>robot-to<span class="w"> </span><span class="s2">"Add a greet(name) method in greeter.rb"</span><span class="w"> </span><span class="se">\</span>
 </span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">  </span>--provider<span class="w"> </span>lms<span class="w"> </span><span class="se">\</span>
-</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">  </span>--model<span class="w"> </span>qwen/qwen3.8-27b<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">  </span>--model<span class="w"> </span>qwen4-35b-a3b-mlx<span class="w"> </span><span class="se">\</span>
 </span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">  </span>--local-guards<span class="w"> </span><span class="se">\</span>
 </span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">  </span>--max-iterations<span class="w"> </span><span class="m">5</span>
 </span></code></pre></div>
@@ -1631,10 +1631,16 @@ frontier model forgives a sloppy tool loop; a 9–35B local model does not.</p>
 </thead>
 <tbody>
 <tr>
+<td><code>qwen4-35b-a3b-mlx</code></td>
+<td>35B (about 3B active)</td>
+<td>✅ reliable</td>
+<td>Finished the <code>01_basic_usage</code> job in one iteration, in under two minutes. About 32 GB loaded, Apple Silicon only. <strong>Recommended.</strong></td>
+</tr>
+<tr>
 <td><code>qwen/qwen3.8-27b</code></td>
 <td>27B</td>
-<td>✅ reliable</td>
-<td>Honors <code>tool_choice</code> and structured output; the right pick for the autonomous loop. <strong>Recommended.</strong></td>
+<td>⚠️ slow</td>
+<td>Calls tools well, but thinks for a long time: it did not finish the same job in 15 minutes. About 16 GB loaded, so an option when memory is short.</td>
 </tr>
 <tr>
 <td><code>openai/gpt-oss-20b</code></td>
@@ -1644,6 +1650,9 @@ frontier model forgives a sloppy tool loop; a 9–35B local model does not.</p>
 </tr>
 </tbody>
 </table>
+<p>Do not count on <code>tool_choice: required</code> or structured output with any of these. In LM
+Studio, neither Qwen model always obeyed <code>required</code>, and both returned structured output
+in the reasoning field with an empty answer. The loop uses neither feature.</p>
 <p>Prefer a larger, instruction-following model for the autonomous loop — it has to
 both use tools <em>and</em> remember to submit its result every iteration.</p>
 <hr />

@@ -25,7 +25,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -55,7 +55,7 @@
       
     
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -1605,11 +1605,10 @@ gem, which registers the <code>:lms</code> provider with RubyLLM.</p>
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>lms<span class="w"> </span>server<span class="w"> </span>start<span class="w">     </span><span class="c1"># serves on http://localhost:1234</span>
 </span></code></pre></div>
 <h2 id="2-download-a-tool-capable-model">2. Download a tool-capable model<a class="headerlink" href="#2-download-a-tool-capable-model" title="Permanent link">&para;</a></h2>
-<p>The model <strong>must</strong> support tool calling <em>and honor it</em>. <code>qwen/qwen3.8-27b</code> is
-the recommended choice — it obeys <code>tool_choice</code> and returns meaningful
-structured output, where <code>gpt-oss</code> models accept the request shape but ignore
-it (see <a href="../#choosing-a-model">model selection</a>):</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>lms<span class="w"> </span>get<span class="w"> </span>qwen/qwen3.8-27b
+<p>The model <strong>must</strong> support tool calling <em>and honor it</em>. <code>qwen4-35b-a3b-mlx</code> is
+the recommended choice: it calls the tools and submits its result, where <code>gpt-oss</code>
+models accept the request shape but can ignore it (see <a href="../#choosing-a-model">model selection</a>):</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>lms<span class="w"> </span>get<span class="w"> </span>lmstudio-community/Qwen4-35B-A3B-MLX-4bit
 </span></code></pre></div>
 <h2 id="3-point-rubyllm-at-lm-studio">3. Point RubyLLM at LM Studio<a class="headerlink" href="#3-point-rubyllm-at-lm-studio" title="Permanent link">&para;</a></h2>
 <p><code>robot_lab-to</code> reaches the model through RobotLab / RubyLLM. Require the
@@ -1628,7 +1627,7 @@ configure the base URL:</p>
 </span><span id="__span-2-11"><a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="no">RobotLab</span><span class="o">::</span><span class="no">To</span><span class="o">.</span><span class="n">run</span><span class="p">(</span>
 </span><span id="__span-2-12"><a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="w">  </span><span class="s2">"Add a greet(name) method in greeter.rb"</span><span class="p">,</span>
 </span><span id="__span-2-13"><a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="w">  </span><span class="ss">provider</span><span class="p">:</span><span class="w"> </span><span class="ss">:lms</span><span class="p">,</span>
-</span><span id="__span-2-14"><a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="w">  </span><span class="ss">model</span><span class="p">:</span><span class="w"> </span><span class="s2">"qwen/qwen3.8-27b"</span><span class="p">,</span>
+</span><span id="__span-2-14"><a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="w">  </span><span class="ss">model</span><span class="p">:</span><span class="w"> </span><span class="s2">"qwen4-35b-a3b-mlx"</span><span class="p">,</span>
 </span><span id="__span-2-15"><a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="w">  </span><span class="ss">local_guards</span><span class="p">:</span><span class="w"> </span><span class="kp">true</span><span class="p">,</span>
 </span><span id="__span-2-16"><a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="w">  </span><span class="ss">max_iterations</span><span class="p">:</span><span class="w"> </span><span class="mi">5</span>
 </span><span id="__span-2-17"><a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="p">)</span>
@@ -1639,7 +1638,7 @@ configure the base URL:</p>
 itself when it sees <code>--provider lms</code>):</p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>robot-to<span class="w"> </span><span class="s2">"Add a greet(name) method in greeter.rb"</span><span class="w"> </span><span class="se">\</span>
 </span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span>--provider<span class="w"> </span>lms<span class="w"> </span><span class="se">\</span>
-</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span>--model<span class="w"> </span>qwen/qwen3.8-27b<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span>--model<span class="w"> </span>qwen4-35b-a3b-mlx<span class="w"> </span><span class="se">\</span>
 </span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span>--local-guards<span class="w"> </span><span class="se">\</span>
 </span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">  </span>--max-iterations<span class="w"> </span><span class="m">5</span>
 </span></code></pre></div>
@@ -1670,13 +1669,13 @@ for the full protocol matrix.</p>
 </tr>
 <tr>
 <td>Tool calls accepted but ignored, or <code>{"name":"analysis","age":0}</code>-style junk from schemas</td>
-<td>Model doesn't honor <code>tool_choice</code> / grammar output (e.g. <code>gpt-oss</code>)</td>
-<td>Use <code>qwen/qwen3.8-27b</code>.</td>
+<td>Model or LM Studio doesn't honor <code>tool_choice</code> / grammar output (see <a href="../#choosing-a-model">model selection</a>)</td>
+<td>Use <code>qwen4-35b-a3b-mlx</code>.</td>
 </tr>
 <tr>
 <td>Every iteration "did not submit"</td>
 <td>Model too small to follow the final-report step</td>
-<td>Use a larger model (e.g. <code>qwen/qwen3.8-27b</code>).</td>
+<td>Use a larger model (e.g. <code>qwen4-35b-a3b-mlx</code>).</td>
 </tr>
 <tr>
 <td>No tool calls at all, model only explains</td>
