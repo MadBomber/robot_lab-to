@@ -4,14 +4,16 @@ module RobotLab
   module To
     # Builds the per-iteration system prompt injected into each robot.
     class PromptBuilder
-      def initialize(config)
+      # @param root [String] the project directory named in every prompt
+      def initialize(config, root: Dir.pwd)
         @config = config
+        @root   = root
       end
 
       # :reek:TooManyStatements -- each line is one optional prompt section, in
       # the exact order they appear; a data-table would hide that ordering.
-      def build(run, notes_content, workspace: nil, pending_commit_failure: nil, resolved_decisions: [], root: Dir.pwd)
-        sections = [role_section(run), location_section(root), notes_section(run, notes_content)]
+      def build(run, notes_content, workspace: nil, pending_commit_failure: nil, resolved_decisions: [])
+        sections = [role_section(run), location_section(@root), notes_section(run, notes_content)]
         sections << workspace_section(workspace) if workspace && !workspace.empty?
         sections << decisions_answered_section(resolved_decisions) if resolved_decisions && !resolved_decisions.empty?
         sections << task_section

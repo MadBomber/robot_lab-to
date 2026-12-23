@@ -23,7 +23,7 @@ module RobotLab
 
       def test_names_the_working_directory_as_the_project_root
         stub_run do |run, _dir|
-          prompt = @builder.build(run, "", root: "/work/project")
+          prompt = PromptBuilder.new(@config, root: "/work/project").build(run, "")
           assert_includes prompt, "## Working Directory"
           assert_includes prompt, "You are working in `/work/project`"
         end
