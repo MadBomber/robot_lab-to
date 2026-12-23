@@ -14,6 +14,7 @@ require "robot_lab"
 require "robot_lab/to"
 
 require "minitest/autorun"
+require "minitest/mock"
 require "minitest/reporters"
 require "tmpdir"
 

@@ -19,7 +19,8 @@ group :development, :test do
 end
 
 group :test do
-  gem "minitest", "~> 5.16"
+  gem "minitest", "~> 6.0"
+  gem "minitest-mock"
   gem "minitest-reporters"
   gem "simplecov", require: false
 end
