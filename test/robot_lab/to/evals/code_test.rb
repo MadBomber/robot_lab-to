@@ -88,14 +88,69 @@ module RobotLab
           assert score.improved?
         end
 
+        def test_measure_that_prints_no_number_is_no_improvement
+          ["echo done", "true"].each do |measure|
+            assert_unmeasured "no number on stdout (exit 0)", score_measure(measure)
+          end
+        end
+
+        def test_number_on_stderr_is_not_the_score
+          assert_unmeasured "no number on stdout (exit 1): boom at line 42",
+                            score_measure('echo "boom at line 42" >&2; exit 1')
+        end
+
+        def test_warning_on_stderr_does_not_replace_the_score
+          score = score_measure('echo "warning: 3 deprecations" >&2; echo 0.7')
+          assert_in_delta 0.7, score.value
+          assert score.improved?
+          refute score.met_target?
+        end
+
+        def test_nonzero_exit_keeps_a_number_on_stdout
+          score = score_measure("echo 0.7; exit 1")
+          assert_in_delta 0.7, score.value
+          assert score.improved?
+        end
+
+        def test_measure_that_cannot_be_started_is_no_improvement
+          assert_unmeasured "could not start: No such file or directory", score_measure("no_such_command_xyz")
+        end
+
+        def test_unmeasured_first_iteration_is_no_improvement
+          refute Code.new(measure: "echo done").score(context(previous_value: nil)).improved?
+        end
+
+        def test_verify_that_cannot_be_started_closes_the_gate
+          score = Code.new(verify: "no_such_command_xyz").score(context)
+          refute score.gate_ok?
+          refute score.improved?
+          assert_includes score.output, "could not start: No such file or directory"
+        end
+
+        def test_missing_work_dir_closes_the_gate_and_gives_no_score
+          score = Code.new(verify: "true", measure: "echo 5", work_dir: "/no/such/dir").score(context)
+          refute score.gate_ok?
+          assert_nil score.value
+          assert_includes score.output, "/no/such/dir"
+          assert_includes score.detail, "measure=could not start"
+        end
+
         private
 
+        def score_measure(measure)
+          Code.new(verify: "true", measure: measure, target: 1.0).score(context(previous_value: 0.5))
+        end
+
         def assert_timed_out(score)
+          assert_unmeasured "timed out after 1s", score
+        end
+
+        def assert_unmeasured(problem, score)
           assert score.gate_ok?
           assert_nil score.value
           refute score.improved?
           refute score.met_target?
-          assert_includes score.detail, "measure=timed out after 1s"
+          assert_includes score.detail, "measure=#{problem}"
         end
 
         def context(previous_value: nil)

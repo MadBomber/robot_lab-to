@@ -50,13 +50,18 @@ The `Verifier`:
 - Captures combined stdout+stderr, clamped to ~4 000 characters for the notes.
   After a timeout you still get the output printed so far, followed by
   `[verification timed out after 600s]`.
+- If the command cannot be started (no such program or working directory), fails the
+  gate with `[verification could not start: ...]` as the output.
 
 A background process that detaches into its own process group or session is
 outside the group and is not stopped.
 
 A non-zero exit **or** a timeout fails the gate. `Verifier::Result#timed_out?` tells
-the two apart; [`Evals::Code`](evals.md#evalscode-measured-descent) uses it to
-discard the output of a `--measure` command that did not finish.
+the two apart.
+
+[`Evals::Code`](evals.md#evalscode-measured-descent) runs `--measure` through
+`Verifier#run_streams`, which applies the same limit but keeps stdout and stderr
+apart and does not clamp them, so the score comes from stdout alone.
 
 ## Choosing a verify command
 

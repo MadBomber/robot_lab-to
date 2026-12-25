@@ -26,7 +26,7 @@ fields:
 | `gate_ok` | The floor holds (correctness). Must be `true` to commit at all. |
 | `improved` | Better than the parent commit? The descent signal. |
 | `met_target` | The objective is measurably reached — an orchestrator-owned stop. |
-| `value` | The score itself (higher = better); `nil` for pure-pairwise evals and for a measure that timed out. |
+| `value` | The score itself (higher = better); `nil` for pure-pairwise evals and for a measure that yielded no number. |
 | `detail` | One-line human summary, written to the log (and to `notes.md` on a `[NO IMPROVEMENT]` entry). |
 | `output` | Diagnostic text (gate output, judge rationale) fed to repair prompts; `nil` when there is none. |
 
@@ -95,26 +95,43 @@ robot-to "Raise parser coverage to 90%" \
 
 - `gate_ok` — `true` when `--verify-command` is unset, or the command exits `0`.
 - `value` — the **first number** matched in the `--measure` command's stdout
-  (`/-?\d+(?:\.\d+)?/`), or `nil` if `--measure` is unset.
-- `improved` — with no `value`, equals `gate_ok` (any gate-passing change is
+  (`/-?\d+(?:\.\d+)?/`), or `nil` if `--measure` is unset or yields no number.
+- `improved` — with `--measure` unset, equals `gate_ok` (any gate-passing change is
   progress, matching legacy behavior). With a `value`, `true` only if it strictly
-  beats `previous_value` (or there is no prior committed value yet).
+  beats `previous_value` (or there is no prior committed value yet). A measure
+  without a `value` is never an improvement.
 - `met_target` — `true` once `value >= --target`.
 
-**A measure that times out has no score.** `--verify-timeout` applies to the
-`--measure` command too. If it is stopped at the limit, `value` is `nil` even if it
-printed a number first, `improved` and `met_target` are `false`, and `detail` reads
-`measure=timed out after 600s`. The iteration is rolled back as
-`[NO IMPROVEMENT]`, and the score to beat stays the last committed one. With
-`--no-require-improvement` the change is still committed if the gate passes, but
-the score to beat does not move.
+**Only stdout is scored.** Numbers in warnings and error messages on stderr are
+ignored. The exit status does not matter: a number on stdout counts even when the
+command exits non-zero, because some valid measures do, such as a linter that found
+problems. If a failing measure should not count, make sure it prints no number to
+stdout.
+
+**A measure that yields no number has no score.** `value` is `nil`, `improved` and
+`met_target` are `false`, and `detail` says why:
+
+| Cause | `detail` |
+|-------|----------|
+| No number on stdout | `measure=no number on stdout (exit 1): boom at line 42` (the exit status, then an excerpt of stderr if there is any) |
+| The command cannot be started | `measure=could not start: No such file or directory - scorer` |
+| Stopped at `--verify-timeout`, even if it printed a number first | `measure=timed out after 600s` |
+
+The iteration is rolled back as `[NO IMPROVEMENT]`, and the score to beat stays the
+last committed one. With `--no-require-improvement` the change is still committed if
+the gate passes, but the score to beat does not move.
+
+A measure that never works therefore rolls back every iteration. The reason appears
+in the live progress output, in `run.log` (`eval` and `iteration:no_improvement`
+events) and in `notes.md`. Try the command by hand before a long run, and set
+`--stop-on-plateau` so a broken measure cannot use up the whole run.
 
 **Backward compatible by construction:** with no `--measure`, `Evals::Code`
 behaves exactly like the original verify-only gate — `improved == gate_ok`,
 `met_target` never fires, and the run stops via `--stop-when` / the other stop
 conditions as before.
 
-The `--measure` command just has to print a number: `rake coverage`, a benchmark
+The `--measure` command just has to print a number to stdout: `rake coverage`, a benchmark
 harness, `ruby -e 'puts passing_count'`, `grep -c` of a lint report — anything.
 
 ## `Evals::Prose` — pairwise judgement

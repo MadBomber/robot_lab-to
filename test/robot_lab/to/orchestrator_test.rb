@@ -612,6 +612,23 @@ module RobotLab
         refute_match(/target met/, latest_run_log)
       end
 
+      # A measure that never works rolls every iteration back, so the reason has
+      # to reach the event log, notes.md and the live progress.
+      def test_measure_that_never_works_is_rolled_back_with_the_reason_shown
+        _out, progress = capture_io do
+          stub_build(FakeRobot, write_file: File.join(@tmpdir, "work.txt")) do
+            run_orch(max_iterations: 2, eval_measure: "echo 'no coverage data' >&2; exit 1", max_consecutive_failures: 10)
+          end
+        end
+        assert_equal 1, git_log_count
+        reason = "measure=no number on stdout (exit 1): no coverage data"
+        notes  = File.read(File.join(@tmpdir, ".robot_lab_to", "runs", latest_run_id, "notes.md"))
+        assert_equal 2, notes.scan(reason).size
+        logged = latest_run_log.lines.grep(/iteration:no_improvement/)
+        assert_equal([true, true], logged.map { |line| line.include?(reason) })
+        assert_includes progress, reason
+      end
+
       def run_with_measure_hanging_on_iteration_two(**)
         work    = File.join(@tmpdir, "work.txt")
         score   = File.join(@tmpdir, "score.txt")

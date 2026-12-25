@@ -25,7 +25,7 @@ module RobotLab
          "Timeout for --verify-command and --measure (default: 600)", :verify_timeout],
         ["--eval NAME", String, "Eval strategy: code | null | prose (default: code when verify/measure/target set)", :eval],
         ["--measure CMD", String,
-         "Command printing a numeric score; higher is better (Evals::Code)", :eval_measure],
+         "Command printing a numeric score to stdout; higher is better (Evals::Code)", :eval_measure],
         ["--target FLOAT", Float, "Stop once the measured score reaches TARGET", :eval_target],
         ["--spec PATH", String, "Spec/outline artifact the eval measures against (Evals::Prose)", :eval_spec],
         ["--floor CMD", String,

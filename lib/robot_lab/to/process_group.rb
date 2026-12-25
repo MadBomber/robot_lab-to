@@ -17,21 +17,24 @@ module RobotLab
       # output has ended, or until limit seconds pass. In the latter case its
       # process group is stopped.
       #
-      # @param out [IO] the child's combined stdout+stderr
+      # @param outs [Array<IO>] the child's output streams: one when stdout and
+      #   stderr are combined, two when they are kept apart. All are drained at
+      #   once, so a child that fills one pipe cannot block.
       # @param wait [Process::Waiter] the child's wait thread
       # @param limit [Numeric, nil] seconds; 0 or nil means no limit
       # @param grace [Numeric] seconds between SIGTERM and SIGKILL
-      # @return [Array(String, Process::Status|nil)] output and status (nil =
-      #   timed out; the output is whatever was captured before the kill)
-      def supervise(out, wait, limit, grace: KILL_GRACE)
-        buffer, status = collect(out, wait, limit, grace: grace)
-        [text(buffer), status]
+      # @return [Array(Array<String>, Process::Status|nil)] the output of each
+      #   stream, in the order given, and the status (nil = timed out; the
+      #   output is whatever was captured before the kill)
+      def supervise(outs, wait, limit, grace: KILL_GRACE)
+        buffers, status = collect(outs, wait, limit, grace: grace)
+        [buffers.map { |buffer| text(buffer) }, status]
       end
 
       # Like supervise, but returns the raw bytes, and with linger the limit
       # covers only the child itself: once it has exited, output still held open
-      # by a background process is read for at most linger seconds, and that
-      # process is left running.
+      # by a background process is read for at most linger seconds per stream,
+      # and that process is left running.
       #
       # The group is also stopped when an exception (such as the Interrupt
       # raised on Ctrl-C) cuts the wait short: the terminal does not signal a
@@ -39,20 +42,19 @@ module RobotLab
       #
       # @param linger [Numeric, nil] seconds to wait for the output to end after
       #   the child has exited; nil means the output is subject to limit
-      # @return [Array(String, Process::Status|nil)] binary output and status
-      #   (nil = timed out)
-      # :reek:TooManyStatements -- start the reader, wait, let it linger, and
-      # always clean up: one lifecycle whose steps share the reader and verdict.
-      def collect(out, wait, limit, grace: KILL_GRACE, linger: nil)
-        buffer   = String.new
-        reader   = Thread.new { drain(out, buffer) }
-        finished = finished_within?(limit, *(linger ? [wait] : [wait, reader]))
-        reader.join(linger) if finished
-        [buffer, (wait.value if finished)]
+      # @return [Array(Array<String>, Process::Status|nil)] the binary output of
+      #   each stream and the status (nil = timed out)
+      # :reek:TooManyStatements -- start the readers, wait, let them linger, and
+      # always clean up: one lifecycle whose steps share the readers and verdict.
+      def collect(outs, wait, limit, grace: KILL_GRACE, linger: nil)
+        buffers  = outs.map { String.new }
+        readers  = outs.zip(buffers).map { |out, buffer| Thread.new { drain(out, buffer) } }
+        finished = finished_within?(limit, wait, *(readers unless linger))
+        readers.each { |reader| reader.join(linger) } if finished
+        [buffers, (wait.value if finished)]
       ensure
         terminate(wait.pid, grace: grace) unless finished
-        reader.join(POLL)
-        reader.kill
+        readers.each { |reader| reader.join(POLL) }.each(&:kill)
       end
 
       # Append everything readable from io to buffer until EOF.

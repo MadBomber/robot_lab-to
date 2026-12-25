@@ -150,8 +150,11 @@ strings.
 
 A command that prints a number to stdout (higher = better) — the descent signal
 for `Evals::Code`. Setting this alone (without `verify_command`) still selects
-`Evals::Code`, not `Evals::Null`. A command stopped at `verify_timeout` has no
-score: it is not an improvement and does not meet `eval_target`.
+`Evals::Code`, not `Evals::Null`. The first number on stdout is the score, whatever
+the exit status; stderr is not searched. A command that prints no number, cannot be
+started, or is stopped at `verify_timeout` has no score: it is not an improvement and
+does not meet `eval_target`. See
+[Evals](../concepts/evals.md#evalscode-measured-descent).
 
 ### `eval_target`
 

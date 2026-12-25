@@ -9,7 +9,7 @@ module RobotLab
       #   improved   - better than the parent commit? (the descent signal)
       #   met_target - objective reached? (orchestrator-owned stop)
       #   value      - the score (higher = better); nil for pure-pairwise evals
-      #                and for a measure command that timed out
+      #                and for a measure command that yielded no number
       #   detail     - one-line human summary for logs / progress
       #   output     - diagnostic text (gate command output, judge rationale) used
       #                for repair prompts and notes; nil when there is none
