@@ -1816,7 +1816,12 @@ single-purpose collaborator it drives.</p>
 <tr>
 <td><code>Verifier</code></td>
 <td><code>verifier.rb</code></td>
-<td>Low-level command runner (timeout, process-group kill); composed by <code>Evals::Code</code>.</td>
+<td>Low-level command runner; composed by <code>Evals::Code</code>, <code>Evals::Measurement</code> and <code>Evals::Prose</code>.</td>
+</tr>
+<tr>
+<td><code>ProcessGroup</code></td>
+<td><code>process_group.rb</code></td>
+<td>Timeout supervision and process-group kill for <code>Verifier</code> and <code>Tools::Bash</code>.</td>
 </tr>
 <tr>
 <td><code>Backoff</code></td>
@@ -1877,6 +1882,11 @@ this table is the file map.</p>
 <td><code>Evals::Code</code></td>
 <td><code>evals/code.rb</code></td>
 <td>Measured/deterministic: <code>--verify-command</code> floor + optional <code>--measure</code>/<code>--target</code>. Composes <code>Verifier</code>.</td>
+</tr>
+<tr>
+<td><code>Evals::Measurement</code></td>
+<td><code>evals/measurement.rb</code></td>
+<td>What a <code>--measure</code> command yielded: the first number on stdout, or the reason there is none.</td>
 </tr>
 <tr>
 <td><code>Evals::Prose</code></td>

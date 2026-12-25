@@ -1591,10 +1591,16 @@ output is written to <code>notes.md</code> so the next robot can see <em>why</em
 <li>Captures combined stdout+stderr, clamped to ~4 000 characters for the notes.
   After a timeout you still get the output printed so far, followed by
   <code>[verification timed out after 600s]</code>.</li>
+<li>If the command cannot be started (no such program or working directory), fails the
+  gate with <code>[verification could not start: ...]</code> as the output.</li>
 </ul>
 <p>A background process that detaches into its own process group or session is
 outside the group and is not stopped.</p>
-<p>A non-zero exit <strong>or</strong> a timeout fails the gate.</p>
+<p>A non-zero exit <strong>or</strong> a timeout fails the gate. <code>Verifier::Result#timed_out?</code> tells
+the two apart.</p>
+<p><a href="../evals/#evalscode-measured-descent"><code>Evals::Code</code></a> runs <code>--measure</code> through
+<code>Verifier#run_streams</code>, which applies the same limit but keeps stdout and stderr
+apart and does not clamp them, so the score comes from stdout alone.</p>
 <h2 id="choosing-a-verify-command">Choosing a verify command<a class="headerlink" href="#choosing-a-verify-command" title="Permanent link">&para;</a></h2>
 <p>The command should be the real signal of correctness for your objective:</p>
 <table>

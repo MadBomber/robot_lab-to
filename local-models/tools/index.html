@@ -1733,13 +1733,22 @@ guess.</p>
 <tr>
 <td><code>timeout</code></td>
 <td>no</td>
-<td>Seconds before the command is killed (default 120).</td>
+<td>Seconds before the command is killed (default 120, also used for 0 or less).</td>
 </tr>
 </tbody>
 </table>
 <p>Returns combined stdout+stderr and the exit status (<code>[exit 0]\n...</code>). Output is
-capped (~30 000 chars) and a runaway process is killed at the timeout so it can't
-stall an overnight loop.</p>
+capped (~30 000 chars).</p>
+<p>A runaway command can't stall an overnight loop: at the timeout its whole
+<strong>process group</strong> gets SIGTERM, and whatever is left gets SIGKILL 2 seconds later.
+The result is then <code>[exit timeout]</code> followed by the output printed so far. The
+model can choose the length of the timeout but can't turn it off. A process that
+detaches into its own process group or session is not stopped.</p>
+<p>The timeout covers the command, not what it leaves behind. <code>server &amp;</code> returns when
+the shell exits (after at most 1 more second if the server still holds the output
+open), and the server keeps running. Redirect its output
+(<code>server &gt;server.log 2&gt;&amp;1 &amp;</code>) so that it does not write to a closed pipe.</p>
+<p>Commands get an empty stdin, so one that waits for input sees end of file.</p>
 <h2 id="how-theyre-wired-in">How they're wired in<a class="headerlink" href="#how-theyre-wired-in" title="Permanent link">&para;</a></h2>
 <p>The orchestrator builds them per iteration and attaches them through RobotLab's
 <code>local_tools:</code>:</p>

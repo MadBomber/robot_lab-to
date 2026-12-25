@@ -1643,7 +1643,7 @@ the objective from standard input — handy for long objectives:</p>
 <td><code>--verify-timeout</code></td>
 <td><code>SECONDS</code></td>
 <td><code>600</code></td>
-<td>Timeout for <code>--verify-command</code>; on expiry its whole process group is stopped.</td>
+<td>Timeout for <code>--verify-command</code> and <code>--measure</code>; on expiry the command's whole process group is stopped.</td>
 </tr>
 <tr>
 <td><code>--max-verify-repairs</code></td>
@@ -1661,7 +1661,7 @@ the objective from standard input — handy for long objectives:</p>
 <td><code>--measure</code></td>
 <td><code>CMD</code></td>
 <td><em>unset</em></td>
-<td>Command printing a numeric score (higher = better); drives <code>Evals::Code</code>.</td>
+<td>Command printing a numeric score to stdout (higher = better); drives <code>Evals::Code</code>. No number means no score, so no improvement.</td>
 </tr>
 <tr>
 <td><code>--target</code></td>

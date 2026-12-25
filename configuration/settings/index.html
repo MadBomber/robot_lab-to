@@ -2490,7 +2490,8 @@ CLI-only. See <a href="../../concepts/verification/">Verification Gate</a>.</p>
 <p>Maximum time <code>verify_command</code> may run before its whole process group is stopped
 and the gate fails. The group gets SIGTERM, then SIGKILL 2 seconds later if
 anything is still running. Output printed before the timeout is kept. <code>0</code> means
-no limit. The same limit applies to <code>eval_measure</code>. See
+no limit. The same limit applies to <code>eval_measure</code>, where a timeout means no score
+rather than a failed gate. See
 <a href="../../concepts/verification/#how-it-runs">How it runs</a>.</p>
 <h2 id="evals-scoring">Evals (scoring)<a class="headerlink" href="#evals-scoring" title="Permanent link">&para;</a></h2>
 <p>CLI-only (no YAML default) unless noted. See <a href="../../concepts/evals/">Evals</a> for
@@ -2512,7 +2513,11 @@ strings.</p>
 </ul>
 <p>A command that prints a number to stdout (higher = better) — the descent signal
 for <code>Evals::Code</code>. Setting this alone (without <code>verify_command</code>) still selects
-<code>Evals::Code</code>, not <code>Evals::Null</code>.</p>
+<code>Evals::Code</code>, not <code>Evals::Null</code>. The first number on stdout is the score, whatever
+the exit status; stderr is not searched. A command that prints no number, cannot be
+started, or is stopped at <code>verify_timeout</code> has no score: it is not an improvement and
+does not meet <code>eval_target</code>. See
+<a href="../../concepts/evals/#evalscode-measured-descent">Evals</a>.</p>
 <h3 id="eval_target"><code>eval_target</code><a class="headerlink" href="#eval_target" title="Permanent link">&para;</a></h3>
 <ul>
 <li><strong>Default:</strong> <em>(unset)</em></li>

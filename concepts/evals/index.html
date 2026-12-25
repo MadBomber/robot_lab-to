@@ -1743,7 +1743,7 @@ fields:</p>
 </tr>
 <tr>
 <td><code>value</code></td>
-<td>The score itself (higher = better); <code>nil</code> for pure-pairwise evals.</td>
+<td>The score itself (higher = better); <code>nil</code> for pure-pairwise evals and for a measure that yielded no number.</td>
 </tr>
 <tr>
 <td><code>detail</code></td>
@@ -1826,17 +1826,54 @@ commands:</p>
 <ul>
 <li><code>gate_ok</code> — <code>true</code> when <code>--verify-command</code> is unset, or the command exits <code>0</code>.</li>
 <li><code>value</code> — the <strong>first number</strong> matched in the <code>--measure</code> command's stdout
-  (<code>/-?\d+(?:\.\d+)?/</code>), or <code>nil</code> if <code>--measure</code> is unset.</li>
-<li><code>improved</code> — with no <code>value</code>, equals <code>gate_ok</code> (any gate-passing change is
+  (<code>/-?\d+(?:\.\d+)?/</code>), or <code>nil</code> if <code>--measure</code> is unset or yields no number.</li>
+<li><code>improved</code> — with <code>--measure</code> unset, equals <code>gate_ok</code> (any gate-passing change is
   progress, matching legacy behavior). With a <code>value</code>, <code>true</code> only if it strictly
-  beats <code>previous_value</code> (or there is no prior committed value yet).</li>
+  beats <code>previous_value</code> (or there is no prior committed value yet). A measure
+  without a <code>value</code> is never an improvement.</li>
 <li><code>met_target</code> — <code>true</code> once <code>value &gt;= --target</code>.</li>
 </ul>
+<p><strong>Only stdout is scored.</strong> Numbers in warnings and error messages on stderr are
+ignored. The exit status does not matter: a number on stdout counts even when the
+command exits non-zero, because some valid measures do, such as a linter that found
+problems. If a failing measure should not count, make sure it prints no number to
+stdout.</p>
+<p><strong>A measure that yields no number has no score.</strong> <code>value</code> is <code>nil</code>, <code>improved</code> and
+<code>met_target</code> are <code>false</code>, and <code>detail</code> says why:</p>
+<table>
+<thead>
+<tr>
+<th>Cause</th>
+<th><code>detail</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No number on stdout</td>
+<td><code>measure=no number on stdout (exit 1): boom at line 42</code> (the exit status, then an excerpt of stderr if there is any)</td>
+</tr>
+<tr>
+<td>The command cannot be started</td>
+<td><code>measure=could not start: No such file or directory - scorer</code></td>
+</tr>
+<tr>
+<td>Stopped at <code>--verify-timeout</code>, even if it printed a number first</td>
+<td><code>measure=timed out after 600s</code></td>
+</tr>
+</tbody>
+</table>
+<p>The iteration is rolled back as <code>[NO IMPROVEMENT]</code>, and the score to beat stays the
+last committed one. With <code>--no-require-improvement</code> the change is still committed if
+the gate passes, but the score to beat does not move.</p>
+<p>A measure that never works therefore rolls back every iteration. The reason appears
+in the live progress output, in <code>run.log</code> (<code>eval</code> and <code>iteration:no_improvement</code>
+events) and in <code>notes.md</code>. Try the command by hand before a long run, and set
+<code>--stop-on-plateau</code> so a broken measure cannot use up the whole run.</p>
 <p><strong>Backward compatible by construction:</strong> with no <code>--measure</code>, <code>Evals::Code</code>
 behaves exactly like the original verify-only gate — <code>improved == gate_ok</code>,
 <code>met_target</code> never fires, and the run stops via <code>--stop-when</code> / the other stop
 conditions as before.</p>
-<p>The <code>--measure</code> command just has to print a number: <code>rake coverage</code>, a benchmark
+<p>The <code>--measure</code> command just has to print a number to stdout: <code>rake coverage</code>, a benchmark
 harness, <code>ruby -e 'puts passing_count'</code>, <code>grep -c</code> of a lint report — anything.</p>
 <h2 id="evalsprose-pairwise-judgement"><code>Evals::Prose</code> — pairwise judgement<a class="headerlink" href="#evalsprose-pairwise-judgement" title="Permanent link">&para;</a></h2>
 <p>For a document, an opinion piece, or a book there is no <code>rake coverage</code>. Absolute
