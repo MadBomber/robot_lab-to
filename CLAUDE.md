@@ -19,6 +19,7 @@ asgard quality                 # all *_check gates in parallel (tests + coverage
 
 - **`Orchestrator`** — main loop: setup → iterate → **eval-gated** commit/rollback → stop
 - **`Evals`** — orchestrator-owned scorers (`Evals.build` factory + `register_eval` registry). `Base` returns a `Score(gate_ok, improved, met_target, value, detail, output)`. `Null` (default, unscored), `Code` (measured: verify floor + `--measure`/`--target`, composes `Verifier`), `Prose` (pairwise LLM judge vs. the parent commit + optional `--floor`). Commit requires `gate_ok && improved`; the run stops on `met_target`. `Base#protected_paths` feeds `GraderLock`.
+- **`Verifier`** — runs a verify/measure command in its own process group under one deadline covering process and output; `Verifier::ProcessGroup` does the supervision (SIGTERM, 2 s grace, SIGKILL; partial output kept)
 - **`Guards::GraderLock`** — always-on hook (independent of `--local-guards`) that refuses write/edit/bash on the eval's grader artifacts (spec + `--protect-path`); wired in `Orchestrator#build_robot`.
 - **`Tools::SubmitResult`** — `RobotLab::Tool` (exposed to the model as `submit_iteration_result`) the robot must call to report its result
 - **`Tools::RequestDecision`** — `RobotLab::Tool` (exposed as `request_decision`) the robot calls to escalate a choice (async HITL)

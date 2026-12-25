@@ -31,7 +31,7 @@ echo "Add request logging middleware and tests" | robot-to
 | `--stop-when` | `CONDITION` | *unset* | Natural-language stop condition the robot evaluates. |
 | `--max-consecutive-failures` | `N` | `3` | Abort after `N` consecutive failures. |
 | `--verify-command` | `CMD` | *unset* | Command that must pass before a success is committed. |
-| `--verify-timeout` | `SECONDS` | `600` | Timeout for `--verify-command`. |
+| `--verify-timeout` | `SECONDS` | `600` | Timeout for `--verify-command`; on expiry its whole process group is stopped. |
 | `--max-verify-repairs` | `N` | `2` | Repair-in-place attempts when the eval's gate fails before rolling back. |
 | `--eval` | `code`\|`null`\|`prose` | *code if verify/measure/target set, else null* | Eval strategy — see [Evals](../concepts/evals.md). |
 | `--measure` | `CMD` | *unset* | Command printing a numeric score (higher = better); drives `Evals::Code`. |
