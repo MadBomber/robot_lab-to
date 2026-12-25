@@ -1581,10 +1581,19 @@ output is written to <code>notes.md</code> so the next robot can see <em>why</em
 <li>Runs the command in the project working directory via <code>Open3.popen2e</code>.</li>
 <li>Launches it in its own <strong>process group</strong> so a timeout can kill the whole
   process tree — test runners that spawn children won't survive a timeout.</li>
-<li>Enforces <code>--verify-timeout</code> seconds (default <strong>600</strong>). On timeout the process
-  group is terminated and the gate fails.</li>
-<li>Captures combined stdout+stderr, clamped to ~4 000 characters for the notes.</li>
+<li>Enforces <code>--verify-timeout</code> seconds (default <strong>600</strong>; <code>0</code> means no limit). The
+  limit covers the command itself as well as its output, so a command that closes
+  its output and keeps running, or leaves a background child holding the output
+  open, still times out.</li>
+<li>On timeout, sends SIGTERM to the process group, waits up to 2 seconds, then
+  sends SIGKILL to whatever is left. A command that ignores SIGTERM can therefore
+  run about 2 seconds past the limit. The gate fails.</li>
+<li>Captures combined stdout+stderr, clamped to ~4 000 characters for the notes.
+  After a timeout you still get the output printed so far, followed by
+  <code>[verification timed out after 600s]</code>.</li>
 </ul>
+<p>A background process that detaches into its own process group or session is
+outside the group and is not stopped.</p>
 <p>A non-zero exit <strong>or</strong> a timeout fails the gate.</p>
 <h2 id="choosing-a-verify-command">Choosing a verify command<a class="headerlink" href="#choosing-a-verify-command" title="Permanent link">&para;</a></h2>
 <p>The command should be the real signal of correctness for your objective:</p>

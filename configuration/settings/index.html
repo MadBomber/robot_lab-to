@@ -2487,8 +2487,11 @@ CLI-only. See <a href="../../concepts/verification/">Verification Gate</a>.</p>
 <li><strong>Default:</strong> <code>600</code> (seconds)</li>
 <li><strong>CLI:</strong> <code>--verify-timeout SECONDS</code></li>
 </ul>
-<p>Maximum time <code>verify_command</code> may run before it is killed (whole process group)
-and the gate fails.</p>
+<p>Maximum time <code>verify_command</code> may run before its whole process group is stopped
+and the gate fails. The group gets SIGTERM, then SIGKILL 2 seconds later if
+anything is still running. Output printed before the timeout is kept. <code>0</code> means
+no limit. The same limit applies to <code>eval_measure</code>. See
+<a href="../../concepts/verification/#how-it-runs">How it runs</a>.</p>
 <h2 id="evals-scoring">Evals (scoring)<a class="headerlink" href="#evals-scoring" title="Permanent link">&para;</a></h2>
 <p>CLI-only (no YAML default) unless noted. See <a href="../../concepts/evals/">Evals</a> for
 the full behavioral model.</p>
