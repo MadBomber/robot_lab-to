@@ -64,11 +64,23 @@ Run a shell command in the project directory.
 | Parameter | Required | Description |
 |-----------|----------|-------------|
 | `command` | yes | Shell command to run. |
-| `timeout` | no | Seconds before the command is killed (default 120). |
+| `timeout` | no | Seconds before the command is killed (default 120, also used for 0 or less). |
 
 Returns combined stdout+stderr and the exit status (`[exit 0]\n...`). Output is
-capped (~30 000 chars) and a runaway process is killed at the timeout so it can't
-stall an overnight loop.
+capped (~30 000 chars).
+
+A runaway command can't stall an overnight loop: at the timeout its whole
+**process group** gets SIGTERM, and whatever is left gets SIGKILL 2 seconds later.
+The result is then `[exit timeout]` followed by the output printed so far. The
+model can choose the length of the timeout but can't turn it off. A process that
+detaches into its own process group or session is not stopped.
+
+The timeout covers the command, not what it leaves behind. `server &` returns when
+the shell exits (after at most 1 more second if the server still holds the output
+open), and the server keeps running. Redirect its output
+(`server >server.log 2>&1 &`) so that it does not write to a closed pipe.
+
+Commands get an empty stdin, so one that waits for input sees end of file.
 
 ## How they're wired in
 
