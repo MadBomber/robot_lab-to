@@ -120,8 +120,11 @@ CLI-only. See [Verification Gate](../concepts/verification.md).
 - **Default:** `600` (seconds)
 - **CLI:** `--verify-timeout SECONDS`
 
-Maximum time `verify_command` may run before it is killed (whole process group)
-and the gate fails.
+Maximum time `verify_command` may run before its whole process group is stopped
+and the gate fails. The group gets SIGTERM, then SIGKILL 2 seconds later if
+anything is still running. Output printed before the timeout is kept. `0` means
+no limit. The same limit applies to `eval_measure`. See
+[How it runs](../concepts/verification.md#how-it-runs).
 
 ## Evals (scoring)
 

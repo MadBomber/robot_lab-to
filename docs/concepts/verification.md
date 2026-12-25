@@ -40,9 +40,19 @@ The `Verifier`:
 - Runs the command in the project working directory via `Open3.popen2e`.
 - Launches it in its own **process group** so a timeout can kill the whole
   process tree — test runners that spawn children won't survive a timeout.
-- Enforces `--verify-timeout` seconds (default **600**). On timeout the process
-  group is terminated and the gate fails.
+- Enforces `--verify-timeout` seconds (default **600**; `0` means no limit). The
+  limit covers the command itself as well as its output, so a command that closes
+  its output and keeps running, or leaves a background child holding the output
+  open, still times out.
+- On timeout, sends SIGTERM to the process group, waits up to 2 seconds, then
+  sends SIGKILL to whatever is left. A command that ignores SIGTERM can therefore
+  run about 2 seconds past the limit. The gate fails.
 - Captures combined stdout+stderr, clamped to ~4 000 characters for the notes.
+  After a timeout you still get the output printed so far, followed by
+  `[verification timed out after 600s]`.
+
+A background process that detaches into its own process group or session is
+outside the group and is not stopped.
 
 A non-zero exit **or** a timeout fails the gate.
 

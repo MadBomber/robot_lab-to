@@ -235,7 +235,9 @@ RobotLab::To.run(
 - **Cross-iteration memory** — `notes.md` records summaries, changes, and
   learnings so the robot doesn't repeat itself.
 - **Independent verification** — the robot can't self-certify success; a real
-  command you choose (`--verify-command`) is the deciding authority.
+  command you choose (`--verify-command`) is the deciding authority. A command
+  that hangs is stopped at `--verify-timeout`, along with its child processes, and
+  fails the gate.
 - **It stops on its own** — `--max-iterations`, `--max-tokens`,
   `--max-consecutive-failures`, and a natural-language `--stop-when`.
 - **Asks before overstepping** — the robot escalates irreversible or ambiguous
