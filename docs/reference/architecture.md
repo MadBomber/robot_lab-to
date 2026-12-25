@@ -22,7 +22,8 @@ single-purpose collaborator it drives.
 | `CommitManager` | `commit_manager.rb` | All git operations via `Open3` (no shell interpolation); also diffs the working tree vs. a ref for `Evals::Prose`. |
 | `NotesManager` | `notes_manager.rb` | Reads/writes the cross-iteration `notes.md`. |
 | `StopConditions` | `stop_conditions.rb` | Evaluates iterations / tokens / failures / plateau / stop-when. |
-| `Verifier` | `verifier.rb` | Low-level command runner (timeout, process-group kill); composed by `Evals::Code`. |
+| `Verifier` | `verifier.rb` | Low-level command runner; composed by `Evals::Code`. |
+| `ProcessGroup` | `process_group.rb` | Timeout supervision and process-group kill for `Verifier` and `Tools::Bash`. |
 | `Backoff` | `backoff.rb` | Interruptible exponential backoff for retries. |
 | `JsonlLogger` | `jsonl_logger.rb` | Append-only JSONL event log with a pre-init buffer. |
 | `ExitSummary` | `exit_summary.rb` | Prints the post-run report. |

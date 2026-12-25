@@ -73,7 +73,7 @@ module RobotLab
       # slow start on a loaded machine; the 30s sleep is far past every bound.
       LIMIT = 1.0
       # Limit + SIGKILL grace + generous slack, still well short of the sleep.
-      BOUND = LIMIT + Verifier::ProcessGroup::KILL_GRACE + 8
+      BOUND = LIMIT + ProcessGroup::KILL_GRACE + 8
 
       def test_timeout_keeps_partial_output
         assert_stopped("echo started; sleep 30")
@@ -128,75 +128,6 @@ module RobotLab
         flunk "process #{pid} is still running"
       rescue Errno::ESRCH
         pass
-      end
-    end
-
-    class VerifierProcessGroupTest < Minitest::Test
-      Group = Verifier::ProcessGroup
-
-      def test_signal_refuses_ids_that_are_not_a_child_group
-        Process.stub(:kill, ->(*) { flunk "must not signal" }) do
-          [nil, "5", -1, 0, 1, Process.getpgrp].each { |pid| refute Group.signal("TERM", pid) }
-        end
-      end
-
-      def test_signal_addresses_the_group_not_the_process
-        sent = nil
-        Process.stub(:kill, ->(*args) { sent = args }) do
-          assert Group.signal("TERM", 99_999_999)
-        end
-        assert_equal ["TERM", -99_999_999], sent
-      end
-
-      def test_signal_is_false_when_the_group_is_gone
-        Process.stub(:kill, ->(*) { raise Errno::ESRCH }) do
-          refute Group.signal("TERM", 99_999_999)
-          refute Group.alive?(99_999_999)
-        end
-      end
-
-      def test_terminate_kills_after_the_grace_period
-        assert_equal %w[TERM KILL], signals_sent(0.1) { true }
-      end
-
-      def test_terminate_stops_at_a_group_that_is_already_gone
-        assert_equal ["TERM"], signals_sent(0.1) { raise Errno::ESRCH }
-      end
-
-      def test_drain_collects_until_eof
-        IO.pipe do |reader, writer|
-          writer.write("a" * 5_000)
-          writer.close
-          buffer = +""
-          Group.drain(reader, buffer)
-          assert_equal 5_000, buffer.length
-        end
-      end
-
-      def test_text_replaces_a_character_cut_in_half
-        assert_predicate Group.text("ok \xE3".b), :valid_encoding?
-      end
-
-      def test_finished_within_needs_both_the_process_and_its_output
-        done    = Thread.new { nil }
-        hanging = Thread.new { sleep }
-        assert Group.finished_within?(1, done, done)
-        refute Group.finished_within?(0.05, done, hanging)
-        refute Group.finished_within?(0.05, hanging, done)
-      ensure
-        hanging&.kill
-      end
-
-      private
-
-      # Names of the real signals terminate sends, leaving out liveness checks.
-      def signals_sent(grace)
-        sent = []
-        Process.stub(:kill, lambda { |name, _pid|
-          sent << name
-          yield
-        }) { Group.terminate(99_999_999, grace: grace) }
-        sent - [0]
       end
     end
   end

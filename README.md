@@ -274,7 +274,9 @@ robot-to "Add a greet(name) method in greeter.rb" \
 guardrail hooks (`write-guard`, `read-before-edit`, `checkpoint`,
 `quality-monitor`) adapted from [`little-coder`](https://github.com/itayinbarr/little-coder)
 that catch the mistakes small models reliably make. The bundled examples run
-local models non-streaming (`--no-stream` / `stream: false`).
+local models non-streaming (`--no-stream` / `stream: false`). A `bash` command that
+hangs is stopped at its timeout (120 seconds by default), along with its child
+processes.
 
 See the [Local Models guide](https://madbomber.github.io/robot_lab-to/local-models/)
 for the full setup, including the RubyLLM configuration and model selection.
