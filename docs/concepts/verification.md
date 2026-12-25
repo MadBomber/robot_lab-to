@@ -54,7 +54,9 @@ The `Verifier`:
 A background process that detaches into its own process group or session is
 outside the group and is not stopped.
 
-A non-zero exit **or** a timeout fails the gate.
+A non-zero exit **or** a timeout fails the gate. `Verifier::Result#timed_out?` tells
+the two apart; [`Evals::Code`](evals.md#evalscode-measured-descent) uses it to
+discard the output of a `--measure` command that did not finish.
 
 ## Choosing a verify command
 

@@ -593,6 +593,38 @@ module RobotLab
         assert_match(/commit:failed/, log)
       end
 
+      # Iteration 1 scores 10. Iteration 2 prints 20, which would beat that and
+      # reach the target, but then hangs.
+      def test_timed_out_measure_is_rolled_back_and_keeps_the_score_to_beat
+        state = run_with_measure_hanging_on_iteration_two
+        assert_equal 1, state["commits"]
+        assert_in_delta 10.0, state["last_score_value"]
+        assert_equal 1, state["iterations_since_improvement"]
+        refute_match(/target met/, latest_run_log)
+        notes = File.read(File.join(@tmpdir, ".robot_lab_to", "runs", latest_run_id, "notes.md"))
+        assert_includes notes, "measure=timed out after 2s"
+      end
+
+      def test_timed_out_measure_keeps_the_score_to_beat_without_require_improvement
+        state = run_with_measure_hanging_on_iteration_two(require_improvement: false)
+        assert_equal 2, state["commits"]
+        assert_in_delta 10.0, state["last_score_value"]
+        refute_match(/target met/, latest_run_log)
+      end
+
+      def run_with_measure_hanging_on_iteration_two(**)
+        work    = File.join(@tmpdir, "work.txt")
+        score   = File.join(@tmpdir, "score.txt")
+        counter = [0]
+        fake    = ->(**kw) { ImprovingRobot.new(kw[:local_tools].first, work: work, score: score, counter: counter) }
+        config  = Config.new(max_iterations: 2, verify_timeout: 2, eval_target: 20.0,
+                             eval_measure: "cat #{score}; if grep -q 20 #{score}; then sleep 30; fi", **)
+        RobotLab.stub(:build, fake) do
+          Dir.chdir(@tmpdir) { Orchestrator.new("test", config).run }
+        end
+        JSON.parse(File.read(File.join(@tmpdir, ".robot_lab_to", "runs", latest_run_id, "run.json")))
+      end
+
       # ---- Decision files (async human-in-the-loop) --------------------------
 
       def latest_run_id
