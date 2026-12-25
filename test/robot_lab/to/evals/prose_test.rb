@@ -59,6 +59,13 @@ module RobotLab
           refute score.improved?
         end
 
+        def test_floor_that_cannot_be_started_closes_the_gate
+          score = build_prose(changed: ["a.md"], floor: "no_such_command_xyz").score(context)
+          refute score.gate_ok?
+          refute score.improved?
+          assert_includes score.output, "could not start: No such file or directory"
+        end
+
         def test_floor_pass_allows_the_judge
           score = with_judge("better") { build_prose(changed: ["a.md"], floor: "true").score(context) }
           assert score.gate_ok?

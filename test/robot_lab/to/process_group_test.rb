@@ -66,21 +66,21 @@ module RobotLab
       end
 
       def test_collect_returns_raw_bytes_and_supervise_valid_text
-        assert_equal "\xFFabc".b, spawn_group(%q(printf '\377abc')) { |out, wait| Group.collect(out, wait, 10) }.first
-        assert_equal "\uFFFDabc", spawn_group(%q(printf '\377abc')) { |out, wait| Group.supervise(out, wait, 10) }.first
+        assert_equal "\xFFabc".b, spawn_group(%q(printf '\377abc')) { |out, wait| Group.collect([out], wait, 10) }.flatten.first
+        assert_equal "\uFFFDabc", spawn_group(%q(printf '\377abc')) { |out, wait| Group.supervise([out], wait, 10) }.flatten.first
       end
 
       def test_collect_without_linger_holds_background_output_to_the_limit
-        output, status = spawn_group("sleep 30 & echo started") { |out, wait| Group.collect(out, wait, 1) }
+        (output,), status = spawn_group("sleep 30 & echo started") { |out, wait| Group.collect([out], wait, 1) }
         assert_nil status
         assert_equal "started\n", output
       end
 
       def test_collect_with_linger_returns_after_the_child_exits
         pid = nil
-        output, status = spawn_group("sleep 30 & echo started") do |out, wait|
+        (output,), status = spawn_group("sleep 30 & echo started") do |out, wait|
           pid = wait.pid
-          Group.collect(out, wait, 20, linger: 0.1)
+          Group.collect([out], wait, 20, linger: 0.1)
         end
         assert_predicate status, :success?
         assert_equal "started\n", output
@@ -89,12 +89,21 @@ module RobotLab
         Group.terminate(pid) if pid
       end
 
+      def test_supervise_keeps_the_streams_apart_and_in_order
+        texts, status = Open3.popen3("echo out; printf 'err\\377' >&2", pgroup: true) do |stdin, out, err, wait|
+          stdin.close
+          Group.supervise([out, err], wait, 10)
+        end
+        assert_predicate status, :success?
+        assert_equal ["out\n", "err\uFFFD"], texts
+      end
+
       def test_collect_stops_the_group_when_interrupted
         pid = nil
         runner = Thread.new do
           spawn_group("sleep 30") do |out, wait|
             pid = wait.pid
-            Group.collect(out, wait, 20)
+            Group.collect([out], wait, 20)
           end
         rescue Interrupt
           :interrupted

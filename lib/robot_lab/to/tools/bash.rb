@@ -52,9 +52,9 @@ module RobotLab
         # @param timeout [Numeric, nil] see #limit_for
         # @return [Array(String, String)]
         def run(command, timeout)
-          buffer, status = Open3.popen2e(command, chdir: Dir.pwd, pgroup: true) do |stdin, out, wait|
+          (buffer,), status = Open3.popen2e(command, chdir: Dir.pwd, pgroup: true) do |stdin, out, wait|
             stdin.close
-            ProcessGroup.collect(out, wait, limit_for(timeout), linger: OUTPUT_LINGER)
+            ProcessGroup.collect([out], wait, limit_for(timeout), linger: OUTPUT_LINGER)
           end
           [buffer.force_encoding(Encoding.default_external), status ? status.exitstatus.to_s : "timeout"]
         rescue SystemCallError, IOError => e

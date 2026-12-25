@@ -13,8 +13,10 @@ module RobotLab
       # exactly like the original verify-command gate: improved == gate, and
       # met_target never fires (stop falls back to --stop-when).
       #
-      # A `measure` stopped at `timeout` has no value, whatever it printed first:
-      # the score is not an improvement and never meets the target.
+      # A `measure` that yields no number has no value: it was stopped at
+      # `timeout` (whatever it printed first), printed none to stdout, or could
+      # not be started. The score is then not an improvement and never meets the
+      # target, and its detail says why. See Measurement.
       class Code < Base
         def initialize(verify: nil, measure: nil, target: nil, timeout: 600, work_dir: Dir.pwd)
           super()
@@ -27,10 +29,11 @@ module RobotLab
 
         def score(context)
           gate_ok, output = run_gate
-          measured        = run_measure
-          return timed_out_score(gate_ok, output) if measured&.timed_out?
+          measurement     = run_measure
+          problem         = measurement&.problem
+          return unmeasured_score(gate_ok, output, problem) if problem
 
-          value = measure_value(measured)
+          value = measurement&.value
           Score.new(
             gate_ok:    gate_ok,
             improved:   improved?(gate_ok, value, context.previous_value),
@@ -51,28 +54,20 @@ module RobotLab
           [result.passed?, result.output]
         end
 
-        # The measure command's Verifier::Result, or nil when not measuring.
+        # The Measurement, or nil when not measuring.
         def run_measure
-          Verifier.new(@measure, work_dir: @work_dir, timeout: @timeout).run if @measure
+          Measurement.take(@measure, work_dir: @work_dir, timeout: @timeout) if @measure
         end
 
-        # First number the measure command printed, or nil when not measuring.
-        def measure_value(measured)
-          return nil unless measured
-
-          match = measured.output[/-?\d+(?:\.\d+)?/]
-          match&.to_f
-        end
-
-        # The verdict when the measure command was stopped at the timeout. A nil
-        # value alone would read as "not measuring" and fall back to the gate.
-        def timed_out_score(gate_ok, output)
+        # The verdict when the measure command yielded no number. A nil value
+        # alone would read as "not measuring" and fall back to the gate.
+        def unmeasured_score(gate_ok, output, problem)
           Score.new(gate_ok: gate_ok, improved: false, met_target: false, value: nil,
-                    detail: "verify=#{gate_ok} measure=timed out after #{@timeout}s", output: output)
+                    detail: "verify=#{gate_ok} measure=#{problem}", output: output)
         end
 
-        # Without a measured value, any gate-passing change is progress. With one,
-        # progress means the value strictly beat the parent (or there is no parent).
+        # When not measuring, any gate-passing change is progress. With a value,
+        # progress means it strictly beat the parent (or there is no parent).
         def improved?(gate_ok, value, previous_value)
           return gate_ok if value.nil?
 

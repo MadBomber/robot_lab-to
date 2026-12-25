@@ -22,7 +22,7 @@ single-purpose collaborator it drives.
 | `CommitManager` | `commit_manager.rb` | All git operations via `Open3` (no shell interpolation); also diffs the working tree vs. a ref for `Evals::Prose`. |
 | `NotesManager` | `notes_manager.rb` | Reads/writes the cross-iteration `notes.md`. |
 | `StopConditions` | `stop_conditions.rb` | Evaluates iterations / tokens / failures / plateau / stop-when. |
-| `Verifier` | `verifier.rb` | Low-level command runner; composed by `Evals::Code`. |
+| `Verifier` | `verifier.rb` | Low-level command runner; composed by `Evals::Code`, `Evals::Measurement` and `Evals::Prose`. |
 | `ProcessGroup` | `process_group.rb` | Timeout supervision and process-group kill for `Verifier` and `Tools::Bash`. |
 | `Backoff` | `backoff.rb` | Interruptible exponential backoff for retries. |
 | `JsonlLogger` | `jsonl_logger.rb` | Append-only JSONL event log with a pre-init buffer. |
@@ -42,6 +42,7 @@ this table is the file map.
 | `Evals::Base` | `evals/base.rb` | Abstract eval; `#score(ctx)` and `#protected_paths` (default `[]`). |
 | `Evals::Null` | `evals/null.rb` | Default when nothing is configured: always `gate_ok: true, improved: true, met_target: false`. |
 | `Evals::Code` | `evals/code.rb` | Measured/deterministic: `--verify-command` floor + optional `--measure`/`--target`. Composes `Verifier`. |
+| `Evals::Measurement` | `evals/measurement.rb` | What a `--measure` command yielded: the first number on stdout, or the reason there is none. |
 | `Evals::Prose` | `evals/prose.rb` | Judged/pairwise: an LLM judge compares the working tree vs. the parent commit; optional `--floor`. `met_target` always `false`. |
 | `Evals::ProcEval` | `evals/factory.rb` | Wraps a bare proc passed as `eval:` so it responds to `#score`. |
 | `Evals.build` / `Evals.from_name` | `evals/factory.rb` | Resolves `config.eval` (instance / proc / registered Symbol / `"code"` / `"null"` / `"prose"` / `nil`) into an eval. |

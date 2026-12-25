@@ -69,6 +69,57 @@ module RobotLab
         end
       end
 
+      def test_combines_stdout_and_stderr
+        assert_equal "out\nerr", Verifier.new("echo out; echo err >&2").run.output
+      end
+
+      def test_command_that_cannot_be_started_fails_with_the_error
+        result = Verifier.new("no_such_command_xyz").run
+        refute result.passed?
+        refute result.timed_out?
+        assert_equal "[verification could not start: No such file or directory - no_such_command_xyz]", result.output
+      end
+
+      def test_missing_work_dir_fails_with_the_error
+        result = Verifier.new("true", work_dir: "/no/such/dir").run
+        refute result.passed?
+        assert_includes result.output, "/no/such/dir"
+      end
+
+      def test_run_streams_keeps_stdout_and_stderr_apart
+        streams = Verifier.new("echo out; echo err >&2; exit 3").run_streams
+        assert_equal ["out\n", "err\n", 3], [streams.stdout, streams.stderr, streams.status.exitstatus]
+        refute streams.timed_out?
+      end
+
+      def test_run_streams_reports_a_start_error_instead_of_raising
+        [Verifier.new("no_such_command_xyz"), Verifier.new("true", work_dir: "/no/such/dir")].each do |verifier|
+          streams = verifier.run_streams
+          refute streams.timed_out?
+          assert_includes streams.explain("no number"), "could not start: No such file or directory"
+        end
+      end
+
+      def test_run_streams_stops_the_command_at_the_timeout
+        streams = Verifier.new("echo started; echo why >&2; sleep 30", timeout: LIMIT).run_streams
+        assert streams.timed_out?
+        assert_equal "started\n", streams.stdout
+        assert_equal "why\n", streams.stderr
+      end
+
+      def test_explain_names_a_signal
+        assert_equal "no number (signal 9)", Verifier.new("kill -KILL $$").run_streams.explain("no number")
+      end
+
+      def test_excerpt_is_one_line_and_keeps_both_ends_of_a_long_stderr
+        assert_empty Verifier::Streams.new(stderr: " \n").excerpt
+        assert_equal "a b", Verifier::Streams.new(stderr: "a\n  b\n").excerpt
+        long = Verifier::Streams.new(stderr: "first #{"x" * 2_000} last").excerpt
+        assert long.start_with?("first ")
+        assert long.end_with?(" last")
+        assert_equal 305, long.length
+      end
+
       # The commands below print before they hang. The limit leaves room for a
       # slow start on a loaded machine; the 30s sleep is far past every bound.
       LIMIT = 1.0

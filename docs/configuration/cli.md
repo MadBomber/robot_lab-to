@@ -34,7 +34,7 @@ echo "Add request logging middleware and tests" | robot-to
 | `--verify-timeout` | `SECONDS` | `600` | Timeout for `--verify-command` and `--measure`; on expiry the command's whole process group is stopped. |
 | `--max-verify-repairs` | `N` | `2` | Repair-in-place attempts when the eval's gate fails before rolling back. |
 | `--eval` | `code`\|`null`\|`prose` | *code if verify/measure/target set, else null* | Eval strategy — see [Evals](../concepts/evals.md). |
-| `--measure` | `CMD` | *unset* | Command printing a numeric score (higher = better); drives `Evals::Code`. |
+| `--measure` | `CMD` | *unset* | Command printing a numeric score to stdout (higher = better); drives `Evals::Code`. No number means no score, so no improvement. |
 | `--target` | `FLOAT` | *unset* | Stop once the measured score reaches this. |
 | `--spec` | `PATH` | *unset* | Spec/outline artifact `Evals::Prose`'s judge measures against. |
 | `--floor` | `CMD` | *unset* | Mechanizable floor check for prose (links, outline coverage, AI-tells). |
