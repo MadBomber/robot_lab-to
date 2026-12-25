@@ -34,6 +34,16 @@ module RobotLab
         assert_includes result.output, "timed out"
       end
 
+      def test_result_tells_a_timeout_from_a_failed_command
+        assert Verifier.new("sleep 5", timeout: 0.2).run.timed_out?
+        refute Verifier.new("exit 7").run.timed_out?
+        refute Verifier.new("true").run.timed_out?
+      end
+
+      def test_result_defaults_to_not_timed_out
+        refute Verifier::Result.new(passed: false, output: "boom").timed_out?
+      end
+
       def test_output_is_clamped
         result = Verifier.new(%q(ruby -e 'print "a" * 6000')).run
         assert result.passed?

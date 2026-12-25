@@ -26,7 +26,7 @@ fields:
 | `gate_ok` | The floor holds (correctness). Must be `true` to commit at all. |
 | `improved` | Better than the parent commit? The descent signal. |
 | `met_target` | The objective is measurably reached — an orchestrator-owned stop. |
-| `value` | The score itself (higher = better); `nil` for pure-pairwise evals. |
+| `value` | The score itself (higher = better); `nil` for pure-pairwise evals and for a measure that timed out. |
 | `detail` | One-line human summary, written to the log (and to `notes.md` on a `[NO IMPROVEMENT]` entry). |
 | `output` | Diagnostic text (gate output, judge rationale) fed to repair prompts; `nil` when there is none. |
 
@@ -100,6 +100,14 @@ robot-to "Raise parser coverage to 90%" \
   progress, matching legacy behavior). With a `value`, `true` only if it strictly
   beats `previous_value` (or there is no prior committed value yet).
 - `met_target` — `true` once `value >= --target`.
+
+**A measure that times out has no score.** `--verify-timeout` applies to the
+`--measure` command too. If it is stopped at the limit, `value` is `nil` even if it
+printed a number first, `improved` and `met_target` are `false`, and `detail` reads
+`measure=timed out after 600s`. The iteration is rolled back as
+`[NO IMPROVEMENT]`, and the score to beat stays the last committed one. With
+`--no-require-improvement` the change is still committed if the gate passes, but
+the score to beat does not move.
 
 **Backward compatible by construction:** with no `--measure`, `Evals::Code`
 behaves exactly like the original verify-only gate — `improved == gate_ok`,

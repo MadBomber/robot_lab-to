@@ -12,6 +12,9 @@ module RobotLab
       # Composes Verifier for command execution. With no `measure`, it behaves
       # exactly like the original verify-command gate: improved == gate, and
       # met_target never fires (stop falls back to --stop-when).
+      #
+      # A `measure` stopped at `timeout` has no value, whatever it printed first:
+      # the score is not an improvement and never meets the target.
       class Code < Base
         def initialize(verify: nil, measure: nil, target: nil, timeout: 600, work_dir: Dir.pwd)
           super()
@@ -24,7 +27,10 @@ module RobotLab
 
         def score(context)
           gate_ok, output = run_gate
-          value           = measure_value
+          measured        = run_measure
+          return timed_out_score(gate_ok, output) if measured&.timed_out?
+
+          value = measure_value(measured)
           Score.new(
             gate_ok:    gate_ok,
             improved:   improved?(gate_ok, value, context.previous_value),
@@ -45,13 +51,24 @@ module RobotLab
           [result.passed?, result.output]
         end
 
-        # First number the measure command prints, or nil when not measuring.
-        def measure_value
-          return nil unless @measure
+        # The measure command's Verifier::Result, or nil when not measuring.
+        def run_measure
+          Verifier.new(@measure, work_dir: @work_dir, timeout: @timeout).run if @measure
+        end
 
-          output = Verifier.new(@measure, work_dir: @work_dir, timeout: @timeout).run.output
-          match  = output[/-?\d+(?:\.\d+)?/]
+        # First number the measure command printed, or nil when not measuring.
+        def measure_value(measured)
+          return nil unless measured
+
+          match = measured.output[/-?\d+(?:\.\d+)?/]
           match&.to_f
+        end
+
+        # The verdict when the measure command was stopped at the timeout. A nil
+        # value alone would read as "not measuring" and fall back to the gate.
+        def timed_out_score(gate_ok, output)
+          Score.new(gate_ok: gate_ok, improved: false, met_target: false, value: nil,
+                    detail: "verify=#{gate_ok} measure=timed out after #{@timeout}s", output: output)
         end
 
         # Without a measured value, any gate-passing change is progress. With one,

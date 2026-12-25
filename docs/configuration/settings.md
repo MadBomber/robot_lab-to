@@ -123,7 +123,8 @@ CLI-only. See [Verification Gate](../concepts/verification.md).
 Maximum time `verify_command` may run before its whole process group is stopped
 and the gate fails. The group gets SIGTERM, then SIGKILL 2 seconds later if
 anything is still running. Output printed before the timeout is kept. `0` means
-no limit. The same limit applies to `eval_measure`. See
+no limit. The same limit applies to `eval_measure`, where a timeout means no score
+rather than a failed gate. See
 [How it runs](../concepts/verification.md#how-it-runs).
 
 ## Evals (scoring)
@@ -149,7 +150,8 @@ strings.
 
 A command that prints a number to stdout (higher = better) — the descent signal
 for `Evals::Code`. Setting this alone (without `verify_command`) still selects
-`Evals::Code`, not `Evals::Null`.
+`Evals::Code`, not `Evals::Null`. A command stopped at `verify_timeout` has no
+score: it is not an improvement and does not meet `eval_target`.
 
 ### `eval_target`
 

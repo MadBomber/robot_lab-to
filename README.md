@@ -73,7 +73,9 @@ robot-to "Raise parser coverage to 90%" \
 An iteration is committed only if it **improves** the measured score *and* the
 verify floor still passes; a change that scores no better is rolled back, so the
 branch descends monotonically and the run stops itself when the target is met.
-Relax the monotonic gate with `--no-require-improvement`.
+Relax the monotonic gate with `--no-require-improvement`. A measure command that
+runs past `--verify-timeout` has no score: it is neither an improvement nor a way
+to meet the target.
 
 ### Prose — pairwise judgement
 

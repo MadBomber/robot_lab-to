@@ -20,8 +20,14 @@ module RobotLab
     class Verifier
       MAX_OUTPUT = 4_000
 
-      Result = Data.define(:passed, :output) do
-        def passed? = passed
+      # The outcome of one command. timed_out tells a command that was stopped
+      # at the limit from one that finished with a non-zero exit; both have
+      # passed: false.
+      Result = Data.define(:passed, :output, :timed_out) do
+        def initialize(**fields) = super(timed_out: false, **fields)
+
+        def passed?    = passed
+        def timed_out? = timed_out
       end
 
       # @param command [String] shell command to run
@@ -42,7 +48,8 @@ module RobotLab
         text = clamp(output)
         return Result.new(passed: status.success?, output: text) if status
 
-        Result.new(passed: false, output: "#{text}\n[verification timed out after #{@timeout}s]".lstrip)
+        Result.new(passed: false, timed_out: true,
+                   output: "#{text}\n[verification timed out after #{@timeout}s]".lstrip)
       end
 
       private
